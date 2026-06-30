@@ -11,7 +11,7 @@ Sistema de distribuicao e monitoramento de atendimentos para a central de relaci
 | Gestor da FlowPay | Pessoa | Acessa o Dashboard para monitorar atendimentos em tempo real |
 | Sistema de Origem (futuro) | Sistema externo | Envia solicitacoes de atendimento via API REST |
 | Navegador Web | Software | Renderiza o Dashboard ReactJS |
-| SQL Server | Software | Persistencia de dados |
+| H2/SQLite | Software | Persistencia de dados |
 
 ## Diagrama Contextual
 
@@ -21,7 +21,7 @@ Sistema de distribuicao e monitoramento de atendimentos para a central de relaci
   │  FlowPay      │                    │  (Sistema)             │
   └──────────────┘                    │  ┌──────────────────┐  │
                                       │  │  Backend Spring   │  │
-                                      │  │  Boot + SQL Server│  │
+                                      │  │  Boot + H2/SQLite│  │
                                       │  └──────────────────┘  │
                                       │  ┌──────────────────┐  │
                                       │  │  Frontend ReactJS │  │

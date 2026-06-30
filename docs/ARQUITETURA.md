@@ -23,7 +23,7 @@
                     └───────┼────────────┼───────────┼─────┘
                             ▼            ▼           ▼
                     ┌──────────────────────────────────────┐
-                    │        Microsoft SQL Server            │
+                    │        H2/SQLite            │
                     │   times | atendentes | atendimentos   │
                     └────────────────────────────────────────┘
 ```
@@ -81,7 +81,7 @@ POST /api/atendimentos
    └── Nenhum livre? → enfileira, publica AtendimentoEnfileirado
    │
    ▼
-[AtendimentoRepositoryImpl] persiste no SQL Server
+[AtendimentoRepositoryImpl] persiste no H2/SQLite
    │
    ▼
 [WebSocketEventPublisher] notifica frontend
@@ -91,6 +91,6 @@ POST /api/atendimentos
 
 | Container | Imagem / Stack | Funcao |
 |-----------|----------------|--------|
-| `db` | `mcr.microsoft.com/azure-sql-edge` | SQL Server (compativel ARM64) |
+| `db` | `mcr.microsoft.com/H2/SQLite` | H2/SQLite |
 | `backend` | `eclipse-temurin:17-jre` + JAR | API REST + WebSocket |
 | `frontend` | `node:20-slim` + nginx | Dashboard React servido estaticamente |

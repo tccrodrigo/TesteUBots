@@ -24,7 +24,7 @@ frontend/src/
 | Atributo | Valor |
 |----------|-------|
 | Tecnologia | Java 17, Spring Boot 3.x, Spring Web, Spring Data JPA, Spring WebSocket |
-| Driver DB | `mssql-jdbc` |
+| Driver DB | `sqlite-jdbc + h2` |
 | Camadas DDD | domain/, application/, infrastructure/, presentation/ por bounded context |
 | Porta | 8080 |
 
@@ -37,12 +37,12 @@ backend/src/main/java/br/com/flowpay/atendimentos/
 └── monitoramento/  → application, infrastructure, presentation
 ```
 
-## Container 3: Banco de Dados (SQL Server)
+## Container 3: Banco de Dados (H2/SQLite)
 
 | Atributo | Valor |
 |----------|-------|
-| Tecnologia | Microsoft SQL Server (azure-sql-edge em ARM64) |
-| Porta | 1433 |
+| Tecnologia | H2/SQLite (H2/SQLite em ARM64) |
+| Porta | embedded (no port) |
 | Database | `flowpay_atendimentos` |
 
 ### Tabelas
@@ -54,14 +54,14 @@ backend/src/main/java/br/com/flowpay/atendimentos/
 
 ## Container 4: Docker Compose (Orquestracao)
 
-Orquestra os 3 containers acima com rede interna, variaveis de ambiente e depends_on.
+Orquestra os 2 containers acima com rede interna, variaveis de ambiente e depends_on.
 
 ## Diagrama de Containers
 
 ```
 ┌──────────────┐        ┌──────────────────┐        ┌──────────────┐
-│  Frontend     │──HTTP─►│   Backend         │─JDBC──►│  SQL Server  │
+│  Frontend     │──HTTP─►│   Backend         │─JDBC──►│  H2/SQLite  │
 │  React + Vite │◄─WS────│  Spring Boot      │        │              │
-│  :5173        │        │  :8080            │        │  :1433       │
+│  :5173        │        │  :8080            │        │  :embedded (no port)       │
 └──────────────┘        └──────────────────┘        └──────────────┘
 ```

@@ -15,7 +15,7 @@
 | Documento | Nivel | Descricao |
 |-----------|-------|-----------|
 | [C4_CONTEXT.md](./C4_CONTEXT.md) | 1 - System Context | Atores, sistema e sistemas externos |
-| [C4_CONTAINERS.md](./C4_CONTAINERS.md) | 2 - Containers | Frontend, Backend, SQL Server, Docker |
+| [C4_CONTAINERS.md](./C4_CONTAINERS.md) | 2 - Containers | Frontend, Backend, H2/SQLite, Docker |
 | [C4_COMPONENTS.md](./C4_COMPONENTS.md) | 3 - Components | Modulos internos por bounded context e por stack |
 
 ## Bounded Contexts
@@ -41,12 +41,12 @@ Gestor → Dashboard React (tempo real via WebSocket)
                     ↕ HTTP + WS
             Backend Spring Boot (DDD - 3 contexts)
                     ↕ JDBC
-              SQL Server (4 tabelas)
+              H2/SQLite (4 tabelas)
 ```
 
 **Paginas:** /solicitar (cliente) | /dashboard (gestor) | React Router
 
-**Stack:** Java 17 + Spring Boot 3.x | SQL Server | React 18 + Vite | Docker Compose
+**Stack:** Java 17 + Spring Boot 3.x | H2/SQLite | React 18 + Vite | Docker Compose
 
 ## Ordem de Leitura Recomendada
 

@@ -7,7 +7,7 @@
 
 ## 1. Objetivo
 
-Desenvolver um sistema full-stack que distribua atendimentos entre os times da central de relacionamento da FlowPay e oferea um dashboard de monitoramento em tempo real. A solucao deve seguir arquitetura Domain-Driven Design (DDD), com backend em Java Spring Boot + SQL Server e frontend em ReactJS.
+Desenvolver um sistema full-stack que distribua atendimentos entre os times da central de relacionamento da FlowPay e oferea um dashboard de monitoramento em tempo real. A solucao deve seguir arquitetura Domain-Driven Design (DDD), com backend em Java Spring Boot + H2/SQLite e frontend em ReactJS.
 
 ## 2. O Problema de Negocio
 
@@ -30,14 +30,14 @@ A FlowPay possui 3 times de atendimento:
 | Camada | Tecnologia |
 |--------|-----------|
 | Backend | Java 17 + Spring Boot 3.x |
-| Banco de Dados | Microsoft SQL Server (MSSQL) |
+| Banco de Dados | H2 (dev/testes) + SQLite (producao) |
 | Frontend | React 18 + Vite |
 | Comunicacao real-time | WebSocket (STOMP over SockJS) |
 | Containerizacao | Docker + Docker Compose |
 
 ### Justificativa de escolhas
 
-- **SQL Server:** requisito obrigatorio do desafio; driver `mssql-jdbc` no Spring Boot.
+- **H2/SQLite:** requisito obrigatorio do desafio; driver `sqlite-jdbc + h2` no Spring Boot.
 - **WebSocket:** o dashboard precisa ser "tempo real"; STOMP/SockJS e o padrao Spring para push de eventos.
 - **DDD em ambas as stacks:** garante separacao de responsabilidades e manutenibilidade.
 
@@ -198,12 +198,12 @@ src/
 │   └── SolicitarAtendimentoPage → portal do cliente (formulario de solicitacao)
 ```
 
-## 7. Modelo de Dados (SQL Server)
+## 7. Modelo de Dados (H2/SQLite)
 
 ### Tabela `times`
 | Coluna | Tipo | Observacao |
 |--------|------|------------|
-| id | UNIQUEIDENTIFIER (PK) | DEFAULT NEWID() |
+| id | UUID (PK) | DEFAULT NEWID() |
 | nome | NVARCHAR(100) | NOT NULL |
 | tipo | NVARCHAR(50) | CARTOES, EMPRESTIMOS, OUTROS |
 | created_at | DATETIME2 | DEFAULT SYSUTCDATETIME() |
@@ -211,9 +211,9 @@ src/
 ### Tabela `atendentes`
 | Coluna | Tipo | Observacao |
 |--------|------|------------|
-| id | UNIQUEIDENTIFIER (PK) | |
+| id | UUID (PK) | |
 | nome | NVARCHAR(200) | NOT NULL |
-| time_id | UNIQUEIDENTIFIER (FK) | |
+| time_id | UUID (FK) | |
 | capacidade_maxima | INT | DEFAULT 3 |
 | ativo | BIT | DEFAULT 1 |
 | created_at | DATETIME2 | |
@@ -221,12 +221,12 @@ src/
 ### Tabela `atendimentos`
 | Coluna | Tipo | Observacao |
 |--------|------|------------|
-| id | UNIQUEIDENTIFIER (PK) | |
+| id | UUID (PK) | |
 | assunto | NVARCHAR(200) | NOT NULL |
 | descricao | NVARCHAR(MAX) | |
 | status | NVARCHAR(30) | PENDENTE, EM_FILA, EM_ATENDIMENTO, FINALIZADO |
-| time_id | UNIQUEIDENTIFIER (FK) | time responsavel |
-| atendente_id | UNIQUEIDENTIFIER (FK, nullable) | NULL ate atribuicao |
+| time_id | UUID (FK) | time responsavel |
+| atendente_id | UUID (FK, nullable) | NULL ate atribuicao |
 | prioridade | INT | DEFAULT 0 |
 | created_at | DATETIME2 | |
 | assigned_at | DATETIME2 | nullable |
@@ -237,8 +237,8 @@ src/
 | Coluna | Tipo | Observacao |
 |--------|------|------------|
 | id | BIGINT IDENTITY (PK) | |
-| atendimento_id | UNIQUEIDENTIFIER (FK) | |
-| time_id | UNIQUEIDENTIFIER (FK) | |
+| atendimento_id | UUID (FK) | |
+| time_id | UUID (FK) | |
 | posicao | INT | ordem na fila |
 | enfileirado_em | DATETIME2 | |
 
@@ -316,7 +316,7 @@ src/
 ## 11. Decisoes Arquiteturais (ADR Summary)
 
 - **ADR-001:** DDD com 3 bounded contexts (Distribuicao core, Atendentes supporting, Monitoramento generic).
-- **ADR-002:** SQL Server como banco relacional (requisito do desafio).
+- **ADR-002:** H2/SQLite como banco relacional (requisito do desafio).
 - **ADR-003:** WebSocket STOMP/SockJS para real-time no dashboard.
 - **ADR-004:** Domain Events para desacoplar Monitoramento de Distribuicao/Atendentes.
 - **ADR-005:** Entidades JPA na infrastructure com mappers; dominio puro sem anotacoes de framework.
@@ -326,7 +326,7 @@ src/
 ## 12. Checklist de Entrega
 
 - [ ] Backend compila e sobe com Spring Boot
-- [ ] SQL Server inicializado com schema e seed de 3 times
+- [ ] H2/SQLite inicializado com schema e seed de 3 times
 - [ ] POST /api/atendimentos cria e distribui corretamente
 - [ ] Regra de capacidade (max 3) respeitada
 - [ ] Fila funciona quando todos atendentes ocupados
@@ -347,6 +347,6 @@ src/
 | Risco | Impacto | Mitigacao |
 |-------|---------|-----------|
 | Concorrencia na distribuicao (race condition) | Alto | Usar lock pessimista ou `@Transactional` com isolation adequada ao buscar/atualizar atendente |
-| SQL Server em Docker no Apple Silicon | Medio | Usar imagem `mcr.microsoft.com/azure-sql-edge` (compativel ARM64) em vez de `mssql/server` |
+| H2/SQLite em Docker no Apple Silicon | Medio | Usar imagem `mcr.microsoft.com/H2/SQLite` (compativel ARM64) em vez de `embedded` |
 | WebSocket em ambiente Docker | Baixo | Configurar CORS e broker relay no Spring |
 | Performance de queries de dashboard | Medio | Projetar read models / snapshots ao inves de queries agregadas pesadas |

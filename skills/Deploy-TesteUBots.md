@@ -2,7 +2,7 @@
 name: Deploy-TesteUBots
 description: >
   Deploy TesteUBots (ubots.monteirotech.com.br) to VPS using Docker Compose with
-  SQL Server, Java Spring Boot backend, React frontend and Nginx.
+  Java Spring Boot backend with embedded SQLite, React frontend and Nginx.
   Use when user says "/deploy-ubots", "deploy testeubots", "subir ubots", or "deploy atendimentos".
 ---
 
@@ -10,13 +10,13 @@ description: >
 
 Deploy TesteUBots to production VPS:
 
-1. Docker Compose with SQL Server + Java Spring Boot + Nginx (3 containers)
+1. Docker Compose with H2/SQLite + Java Spring Boot + Nginx (2 containers)
 2. Isolated Docker network (testeubots-net)
 3. Nginx serves static frontend and proxies to backend
 4. Domain: ubots.monteirotech.com.br
 5. Port 8090 on host (internal to container port 80)
 6. Zero-downtime restart
-7. Data is ephemeral (SQL Server recreated on each deploy - no persistence needed)
+7. SQLite database is persisted via Docker volume (testeubots-data)
 
 ## Architecture
 
@@ -34,7 +34,7 @@ Deploy TesteUBots to production VPS:
 │  │  └── REST API + WebSocket              │  │
 │  └────────────────────────────────────────┘  │
 │  ┌────────────────────────────────────────┐  │
-│  │  SQL Server (azure-sql-edge)          │  │
+│  │  H2/SQLite          │  │
 │  │  └── Ephemeral (no volume mount)       │  │
 │  └────────────────────────────────────────┘  │
 │  Network: testeubots-net (isolated)          │
@@ -273,9 +273,9 @@ ssh -i <SSH_KEY_PATH> <VPS_USER>@<VPS_HOST> "
 "
 ```
 
-### Backend can't connect to SQL Server
+### Backend can't connect to H2/SQLite
 
-Wait longer for SQL Server to be healthy. Check healthcheck status.
+SQLite e embedded no container do backend. Se houver erro de DB, verifique se o volume /app/data existe e tem permissoes.
 
 ### Port already in use
 
@@ -285,7 +285,7 @@ ssh -i <SSH_KEY_PATH> <VPS_USER>@<VPS_HOST> "netstat -tlnp | grep 8090"
 
 ## Success Criteria
 
-- [ ] 3 containers running (db, backend, frontend)
+- [ ] 2 containers running (db, backend, frontend)
 - [ ] Website accessible at http://ubots.monteirotech.com.br
 - [ ] API responds at /api/dashboard
 - [ ] Portal do cliente at /solicitar

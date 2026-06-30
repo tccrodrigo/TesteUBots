@@ -2,13 +2,8 @@ server:
   port: 8080
 
 spring:
-  datasource:
-    url: "jdbc:sqlserver://${DB_HOST:localhost}:${DB_PORT:1433};databaseName=${DB_NAME:master};encrypt=false;trustServerCertificate=true"
-    username: "${DB_USER:sa}"
-    password: "${DB_PASS:FlowPay@123}"
-    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
-    hikari:
-      maximum-pool-size: 5
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
   jpa:
     hibernate:
       ddl-auto: update
@@ -16,9 +11,6 @@ spring:
     properties:
       hibernate:
         format_sql: true
-  sql:
-    init:
-      mode: always
 
 logging:
   level:
