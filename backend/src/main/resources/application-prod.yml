@@ -1,0 +1,8 @@
+spring:
+  datasource:
+    url: "jdbc:sqlite:/app/data/flowpay_atendimentos.db"
+    driver-class-name: org.sqlite.JDBC
+  jpa:
+    properties:
+      hibernate:
+        dialect: org.hibernate.community.dialect.SQLiteDialect
