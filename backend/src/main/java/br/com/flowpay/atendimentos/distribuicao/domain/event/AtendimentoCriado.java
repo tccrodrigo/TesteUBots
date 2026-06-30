@@ -1,0 +1,6 @@
+package br.com.flowpay.atendimentos.distribuicao.domain.event;
+
+import br.com.flowpay.atendimentos.shared.DomainEvent;
+import java.util.UUID;
+
+public record AtendimentoCriado(UUID atendimentoId, UUID timeId, String assunto) implements DomainEvent {}

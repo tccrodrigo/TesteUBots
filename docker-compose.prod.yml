@@ -1,0 +1,49 @@
+services:
+  db:
+    image: mcr.microsoft.com/azure-sql-edge:latest
+    environment:
+      ACCEPT_EULA: "1"
+      MSSQL_SA_PASSWORD: "FlowPay@123"
+      MSSQL_PID: "Developer"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/localhost/1433"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+    networks:
+      - testeubots-net
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      DB_HOST: db
+      DB_PORT: "1433"
+      DB_NAME: "master"
+      DB_USER: "sa"
+      DB_PASS: "FlowPay@123"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - testeubots-net
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+    ports:
+      - "8090:80"
+    depends_on:
+      - backend
+    networks:
+      - testeubots-net
+    restart: unless-stopped
+
+networks:
+  testeubots-net:
+    driver: bridge
