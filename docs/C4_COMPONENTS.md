@@ -126,6 +126,7 @@ frontend/src/presentation/
 
 ```
 frontend/src/presentation/pages/
+├── LandingPage                    (pagina inicial: escolha entre cliente e gestor)
 ├── DashboardPage                  (central de gestao: metricas + paineis + modal criacao rapida)
 └── SolicitarAtendimentoPage       (portal do cliente: formulario + preview roteamento + confirmacao)
 ```

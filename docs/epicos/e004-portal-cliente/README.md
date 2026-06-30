@@ -36,6 +36,8 @@ O portal do cliente e a porta de entrada para o fluxo de distribuicao (E001). Ap
 | US-013 | Navegacao entre Portal e Dashboard | Implementado |
 | US-014 | Modal de Criacao Rapida no Dashboard | Implementado |
 | US-015 | Detalhes do Atendimento via Modal | Implementado |
+| US-016 | Landing Page com Escolha de Acesso | Implementado |
+| US-017 | PrioridadeSlider com Descricoes | Implementado |
 
 ## Bounded Context
 

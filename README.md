@@ -18,7 +18,7 @@ Sistema full-stack para distribuicao e monitoramento de atendimentos da central 
 docker-compose up -d --build
 ```
 
-Aguardar ~40s para o H2/SQLite iniciar e o backend fazer o seed dos 3 times.
+Aguardar ~30s para o backend iniciar (H2 em memoria) e fazer o seed dos 3 times.
 
 - Portal do Cliente: http://localhost:5174/solicitar
 - Dashboard de Gestao: http://localhost:5174/dashboard

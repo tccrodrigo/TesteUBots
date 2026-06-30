@@ -40,6 +40,8 @@ A aplicacao possui **duas experiencias separadas** com navegacao via React Route
 | US-013 | Navegacao entre Portal e Dashboard | E004 | Implementado | N/A | Implementado | Implementado |
 | US-014 | Modal de Criacao Rapida no Dashboard | E004 | Implementado | N/A | Implementado | Implementado |
 | US-015 | Detalhes do Atendimento via Modal | E004 | Implementado | Implementado | Implementado | Implementado |
+| US-016 | Landing Page com Escolha de Acesso | E004 | Implementado | N/A | Implementado | Implementado |
+| US-017 | PrioridadeSlider com Descricoes | E004 | Implementado | N/A | Implementado | Implementado |
 
 ## Convencoes
 
@@ -66,6 +68,8 @@ A aplicacao possui **duas experiencias separadas** com navegacao via React Route
 13. US-012 (Confirmacao) - tela de sucesso apos solicitar
 14. US-014 (Modal de Criacao Rapida) - acao rapida no dashboard
 15. US-015 (Detalhes via Modal) - clique no atendimento abre detalhes + observacoes
+16. US-016 (Landing Page) - pagina inicial com escolha de acesso
+17. US-017 (PrioridadeSlider) - slider de temperatura 0-5 com descricoes
 
 ## Links Rapidos
 

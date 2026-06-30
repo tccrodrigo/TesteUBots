@@ -2,7 +2,7 @@
 name: Deploy-TesteUBots
 description: >
   Deploy TesteUBots (ubots.monteirotech.com.br) to VPS using Docker Compose with
-  Java Spring Boot backend with embedded SQLite, React frontend and Nginx.
+  embedded SQLite, Java Spring Boot backend, React frontend and Nginx.
   Use when user says "/deploy-ubots", "deploy testeubots", "subir ubots", or "deploy atendimentos".
 ---
 
@@ -10,13 +10,13 @@ description: >
 
 Deploy TesteUBots to production VPS:
 
-1. Docker Compose with H2/SQLite + Java Spring Boot + Nginx (2 containers)
+1. Docker Compose with embedded SQLite + Java Spring Boot + Nginx (2 containers)
 2. Isolated Docker network (testeubots-net)
 3. Nginx serves static frontend and proxies to backend
 4. Domain: ubots.monteirotech.com.br
 5. Port 8090 on host (internal to container port 80)
 6. Zero-downtime restart
-7. SQLite database is persisted via Docker volume (testeubots-data)
+7. SQLite database persisted via Docker volume (testeubots-data)
 
 ## Architecture
 
@@ -32,12 +32,10 @@ Deploy TesteUBots to production VPS:
 │  ┌────────────────────────────────────────┐  │
 │  │  Java Spring Boot Backend (:8080)      │  │
 │  │  └── REST API + WebSocket              │  │
-│  └────────────────────────────────────────┘  │
-│  ┌────────────────────────────────────────┐  │
-│  │  H2/SQLite          │  │
-│  │  └── Ephemeral (no volume mount)       │  │
+│  │  └── Embedded SQLite (/app/data/)      │  │
 │  └────────────────────────────────────────┘  │
 │  Network: testeubots-net (isolated)          │
+│  Volume: testeubots-data (SQLite persistence) │
 └──────────────────────────────────────────────┘
 ```
 
@@ -50,6 +48,7 @@ Deploy TesteUBots to production VPS:
 - **Domain**: ubots.monteirotech.com.br
 - **Port**: 8090 (host) → 80 (container)
 - **Network**: testeubots-net (isolated)
+- **Volume**: testeubots-data (SQLite database persistence)
 
 ## Workflow
 
@@ -112,6 +111,7 @@ ssh -i <SSH_KEY_PATH> <VPS_USER>@<VPS_HOST> "
 "
 
 rsync -az --delete \
+  -e "ssh -i <SSH_KEY_PATH>" \
   --exclude '.git' \
   --exclude 'node_modules' \
   --exclude 'frontend/node_modules' \
@@ -129,25 +129,28 @@ ssh -i <SSH_KEY_PATH> <VPS_USER>@<VPS_HOST> "
   cd /home/<VPS_USER>/apps/testeubots &&
 
   # Stop old containers (only ours, never others)
-  docker-compose -f docker-compose.prod.yml down 2>/dev/null || true
+  docker compose -f docker-compose.prod.yml down 2>/dev/null || true
 
   # Build and start
-  docker-compose -f docker-compose.prod.yml up -d --build
+  docker compose -f docker-compose.prod.yml up -d --build
 
   # Wait for startup
   echo 'Waiting for containers to start...'
-  sleep 40
+  sleep 30
 
   # Check status
-  docker-compose -f docker-compose.prod.yml ps
+  docker compose -f docker-compose.prod.yml ps
 "
 ```
 
 ### Phase 5 - Configure Nginx reverse proxy
 
+If nginx config already exists, skip. Otherwise create it via Docker (root access):
+
 ```bash
+# Create config file
 ssh -i <SSH_KEY_PATH> <VPS_USER>@<VPS_HOST> "
-  echo '<ROOT_PASSWORD>' | sudo -S tee /etc/nginx/sites-available/ubots.monteirotech.com.br > /dev/null << 'NGINXEOF'
+  docker run --rm -v /etc/nginx/sites-available:/sites-available alpine sh -c 'cat > /sites-available/ubots.monteirotech.com.br << \"NGINXEOF\"
 server {
     listen 80;
     server_name ubots.monteirotech.com.br;
@@ -156,7 +159,7 @@ server {
         proxy_pass http://localhost:8090;
         proxy_http_version 1.1;
         proxy_set_header Upgrade \$http_upgrade;
-        proxy_set_header Connection 'upgrade';
+        proxy_set_header Connection \"upgrade\";
         proxy_set_header Host \$host;
         proxy_set_header X-Real-IP \$remote_addr;
         proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
@@ -164,13 +167,13 @@ server {
         proxy_cache_bypass \$http_upgrade;
     }
 }
-NGINXEOF
+NGINXEOF'
 
-  # Enable site
-  echo '<ROOT_PASSWORD>' | sudo -S ln -sf /etc/nginx/sites-available/ubots.monteirotech.com.br /etc/nginx/sites-enabled/ubots.monteirotech.com.br
+  # Create symlink
+  docker run --rm -v /etc/nginx:/etc/nginx alpine sh -c 'ln -sf /etc/nginx/sites-available/ubots.monteirotech.com.br /etc/nginx/sites-enabled/ubots.monteirotech.com.br'
 
-  # Test and reload (only if all configs pass)
-  echo '<ROOT_PASSWORD>' | sudo -S nginx -t && echo '<ROOT_PASSWORD>' | sudo -S systemctl reload nginx
+  # Test and reload
+  echo '<ROOT_PASSWORD>' | sudo -S nginx -t && echo '<ROOT_PASSWORD>' | sudo -S nginx -s reload
 "
 ```
 
@@ -178,13 +181,13 @@ NGINXEOF
 
 ```bash
 ssh -i <SSH_KEY_PATH> <VPS_USER>@<VPS_HOST> "
-  docker-compose -f docker-compose.prod.yml ps
-  docker-compose -f docker-compose.prod.yml logs backend --tail 20
+  docker compose -f docker-compose.prod.yml ps
+  docker compose -f docker-compose.prod.yml logs backend --tail 20
 "
 
 # Test from outside
-curl -sS -o /dev/null -w '%{http_code}' http://ubots.monteirotech.com.br/
-curl -sS -o /dev/null -w '%{http_code}' http://ubots.monteirotech.com.br/api/dashboard
+curl -sS -o /dev/null -w '%{http_code}' -H 'Host: ubots.monteirotech.com.br' http://<VPS_HOST>/
+curl -sS -H 'Host: ubots.monteirotech.com.br' http://<VPS_HOST>/api/dashboard
 ```
 
 Expected: Both return 200.
@@ -205,7 +208,7 @@ ssh -i <SSH_KEY_PATH> <VPS_USER>@<VPS_HOST> "
 - Only stop/remove containers with name prefix `testeubots`
 - NEVER run `docker stop $(docker ps -q)` or `docker rm $(docker ps -aq)`
 - NEVER run `docker system prune -af` or `docker volume prune`
-- ALWAYS use `docker-compose -f docker-compose.prod.yml` for compose commands
+- ALWAYS use `docker compose -f docker-compose.prod.yml` for compose commands
 
 ### 2. NEVER Modify Other Nginx Configs
 
@@ -257,8 +260,8 @@ If ANY of these conditions are detected, PAUSE deploy and ask user:
 ```bash
 ssh -i <SSH_KEY_PATH> <VPS_USER>@<VPS_HOST> "
   cd /home/<VPS_USER>/apps/testeubots &&
-  docker-compose -f docker-compose.prod.yml down &&
-  docker-compose -f docker-compose.prod.yml up -d --build
+  docker compose -f docker-compose.prod.yml down &&
+  docker compose -f docker-compose.prod.yml up -d --build
 "
 ```
 
@@ -269,13 +272,13 @@ ssh -i <SSH_KEY_PATH> <VPS_USER>@<VPS_HOST> "
 ```bash
 ssh -i <SSH_KEY_PATH> <VPS_USER>@<VPS_HOST> "
   cd /home/<VPS_USER>/apps/testeubots &&
-  docker-compose -f docker-compose.prod.yml logs --tail 50
+  docker compose -f docker-compose.prod.yml logs --tail 50
 "
 ```
 
-### Backend can't connect to H2/SQLite
+### SQLite database issues
 
-SQLite e embedded no container do backend. Se houver erro de DB, verifique se o volume /app/data existe e tem permissoes.
+SQLite is embedded in the backend container. If DB errors occur, check if the volume `/app/data` exists and has permissions. The `testeubots-data` Docker volume persists the SQLite file across container restarts.
 
 ### Port already in use
 
@@ -285,10 +288,12 @@ ssh -i <SSH_KEY_PATH> <VPS_USER>@<VPS_HOST> "netstat -tlnp | grep 8090"
 
 ## Success Criteria
 
-- [ ] 2 containers running (db, backend, frontend)
+- [ ] 2 containers running (backend, frontend)
 - [ ] Website accessible at http://ubots.monteirotech.com.br
-- [ ] API responds at /api/dashboard
+- [ ] Landing page at / (two buttons: Solicitar + Dashboard)
 - [ ] Portal do cliente at /solicitar
 - [ ] Dashboard de gestao at /dashboard
+- [ ] API responds at /api/dashboard
+- [ ] SQLite database persisted in volume
 - [ ] Nginx proxy configured for ubots.monteirotech.com.br
 - [ ] No other containers affected
