@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAtendimento } from '../../application/hooks/useAtendimento.js';
+import PrioridadeSlider from './PrioridadeSlider.jsx';
 
 function resolverTimePrevisto(assunto) {
   const lower = (assunto || '').toLowerCase();
@@ -36,7 +37,7 @@ export default function CriarAtendimentoModal({ open, onClose, onCreated }) {
     }
     setLocalErro('');
     try {
-      await criar(assunto.trim(), descricao.trim() || undefined, prioridade || 0);
+      await criar(assunto.trim(), descricao.trim() || undefined, prioridade);
       onCreated();
       onClose();
     } catch (err) {
@@ -87,14 +88,7 @@ export default function CriarAtendimentoModal({ open, onClose, onCreated }) {
           </div>
 
           <div className="modal-field">
-            <label>Prioridade (0 = normal)</label>
-            <input
-              type="number"
-              min="0"
-              value={prioridade}
-              onChange={(e) => setPrioridade(parseInt(e.target.value) || 0)}
-            />
-            <span className="field-hint">Prioridade maior atende primeiro na fila</span>
+            <PrioridadeSlider value={prioridade} onChange={setPrioridade} />
           </div>
 
           {erroFinal && <div className="modal-error">{erroFinal}</div>}

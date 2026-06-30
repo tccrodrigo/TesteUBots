@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAtendimento } from '../../application/hooks/useAtendimento.js';
 import { Time } from '../../domain/models/Time.js';
 import { TipoTimeLabel } from '../../domain/enums/TipoTime.js';
+import PrioridadeSlider from '../components/PrioridadeSlider.jsx';
 
 function resolverTimePrevisto(assunto) {
   const tipo = Time.resolveTimeByAssunto(assunto);
@@ -31,7 +32,7 @@ export default function SolicitarAtendimentoPage() {
     }
     setLocalErro('');
     try {
-      const atendimento = await criar(assunto.trim(), descricao.trim() || undefined, prioridade || 0);
+      const atendimento = await criar(assunto.trim(), descricao.trim() || undefined, prioridade);
       setConfirmacao({
         id: atendimento.id,
         status: atendimento.status,
@@ -135,14 +136,8 @@ export default function SolicitarAtendimentoPage() {
           </div>
 
           <div className="solicitar-field">
-            <label>Prioridade (0 = normal)</label>
-            <input
-              type="number"
-              min="0"
-              value={prioridade}
-              onChange={(e) => setPrioridade(parseInt(e.target.value) || 0)}
-            />
-            <span className="field-hint">Prioridade maior atende primeiro na fila</span>
+            <label>Prioridade</label>
+            <PrioridadeSlider value={prioridade} onChange={setPrioridade} />
           </div>
 
           {(localErro || erro) && <div className="modal-error">{localErro || erro}</div>}
