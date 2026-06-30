@@ -134,3 +134,11 @@ mvn test
 Deploy via Docker Compose na VPS. Ver a skill `Deploy-TesteUBots` para instrucoes completas.
 
 Dominio: `ubots.monteirotech.com.br`
+
+## Arquitetura e Motivacao
+
+Para entender a arquitetura DDD completa, motivacao das escolhas tecnologicas, e como referenciar este projeto em IA/LLM, veja [ARQUITETURA.md](ARQUITETURA.md).
+
+## Skills
+
+As skills utilizadas no desenvolvimento e deploy estao em [skills/](skills/) (sanitizadas, sem credenciais).
