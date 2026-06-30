@@ -9,7 +9,7 @@
 
 O sistema foi construido com DDD puro em ambas as stacks (backend e frontend), seguindo o principio de que o dominio e o coracao do software e nao deve depender de frameworks, bancos de dados ou mecanismos de entrega.
 
-### Backend: Java Spring Boot + SQL Server
+### Backend: Java Spring Boot + H2/SQLite
 
 **3 Bounded Contexts:**
 
@@ -74,27 +74,27 @@ Infrastructure (httpClient, websocketClient)
 
 ### Infraestrutura: Docker Compose
 
-**3 containers em rede isolada:**
+**2 containers em rede isolada:**
 
 ```
 testeubots-frontend (nginx:alpine) → serve static + proxy /api,/ws
     → testeubots-backend (eclipse-temurin:17-jre) → Spring Boot JAR
-        → testeubots-db (azure-sql-edge) → SQL Server
+        → embedded SQLite (H2/SQLite) → H2/SQLite
 ```
 
 ## Motivacao das Escolhas
 
 ### Por que DDD?
 
-O problema de distribuicao de atendimentos tem regras de negocio complexas (capacidade max 3, fila, reprocessamento, roteamento por assunto). DDD isola essas regras no dominio, tornando-as testaveis sem framework e independentes de mecanismos de entrega. Se amanha trocarmos SQL Server por PostgreSQL, ou REST por GraphQL, o dominio nao muda.
+O problema de distribuicao de atendimentos tem regras de negocio complexas (capacidade max 3, fila, reprocessamento, roteamento por assunto). DDD isola essas regras no dominio, tornando-as testaveis sem framework e independentes de mecanismos de entrega. Se amanha trocarmos H2/SQLite por PostgreSQL ou SQL Server, ou REST por GraphQL, o dominio nao muda.
 
 ### Por que 3 Bounded Contexts?
 
 A distribuicao (core) tem logica que merece ser isolada. Atendentes (supporting) e dados de suporte que alimentam a distribuicao. Monitoramento (generic) e um read-model que consome eventos dos outros dois - se fosse misturado, criaria acoplamento entre a gestao e o nucleo.
 
-### Por que SQL Server?
+### Por que H2/SQLite?
 
-Requisito do desafio. O driver `mssql-jdbc` com Hibernate mapeia UUID para `uniqueidentifier` nativamente. Para ARM64 (Apple Silicon) usamos `azure-sql-edge` em vez de `mssql/server`.
+H2 e usado em desenvolvimento e testes (em memoria, rapido, zero configuracao). SQLite e usado em producao (arquivo unico, sem servidor de banco separado, leve para VPS). Isso elimina a necessidade de um container de banco de dados separado, reduzindo complexidade e consumo de recursos. Hibernate mapeia UUID para o tipo apropriado em cada dialeto automaticamente.
 
 ### Por que WebSocket em vez de polling?
 
@@ -137,8 +137,8 @@ ser usadas para deploy e validacao.
 | Camada | Tecnologia |
 |--------|-----------|
 | Backend | Java 17, Spring Boot 3.2.5, Spring Data JPA, Spring WebSocket |
-| Database | Microsoft SQL Server (azure-sql-edge) |
+| Database | H2 (dev/testes) + SQLite (producao) |
 | Frontend | React 18, Vite 5, React Router 7, axios, @stomp/stompjs, sockjs-client |
 | Testes | JUnit 5 + Mockito (unit), Spring Boot Test + H2 (integration) |
-| Deploy | Docker Compose (3 containers), Nginx reverse proxy |
+| Deploy | Docker Compose (2 containers), Nginx reverse proxy |
 | Arquitetura | Domain-Driven Design (3 bounded contexts, 4 camadas em cada stack) |

@@ -5,7 +5,7 @@ Sistema full-stack para distribuicao e monitoramento de atendimentos da central 
 ## Stack
 
 - **Backend:** Java 17 + Spring Boot 3.2.5
-- **Banco de Dados:** Microsoft SQL Server (azure-sql-edge)
+- **Banco de Dados:** H2 (dev/testes) + SQLite (producao)
 - **Frontend:** React 18 + Vite + React Router
 - **Real-time:** WebSocket (STOMP/SockJS)
 - **Arquitetura:** Domain-Driven Design (3 Bounded Contexts, 4 camadas em cada stack)
@@ -18,7 +18,7 @@ Sistema full-stack para distribuicao e monitoramento de atendimentos da central 
 docker-compose up -d --build
 ```
 
-Aguardar ~40s para o SQL Server iniciar e o backend fazer o seed dos 3 times.
+Aguardar ~40s para o H2/SQLite iniciar e o backend fazer o seed dos 3 times.
 
 - Portal do Cliente: http://localhost:5174/solicitar
 - Dashboard de Gestao: http://localhost:5174/dashboard
